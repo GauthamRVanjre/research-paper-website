@@ -192,8 +192,9 @@
     }
   ],
   "review": {
-    "status": "draft",
+    "status": "reviewed",
     "notes": [
+      "Source-checked against arXiv v7 by Codex. Release approval is tracked in the production pull request.",
       "The French BLEU score differs between Section 6.1 prose and Table 2. This explainer uses the English-to-German result."
     ]
   }
