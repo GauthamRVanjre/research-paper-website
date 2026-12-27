@@ -25,7 +25,7 @@ createRoot(document.getElementById('root')!).render(
       <header className="site-header">
         <div className="shell flex items-center justify-between gap-4">
           <Link to="/" className="brand">Paper Companion</Link>
-          <nav aria-label="Main navigation"><Link to="/">Library</Link></nav>
+          <a href={`${import.meta.env.BASE_URL}research-paper-explainer.zip`} download>Download skill</a>
         </div>
       </header>
       <Routes>
