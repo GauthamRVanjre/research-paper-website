@@ -8,8 +8,9 @@ import { Quiz } from './Quiz'
 export function Reader({ explainer }: { explainer: Explainer }) {
   const { paper, cards, glossary, quiz, review } = explainer
   const [index, setIndex] = useState(() => readCardIndex(explainer))
+  const [isQuizOpen, setIsQuizOpen] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
-  const focusCard = useRef(false)
+  const focusHeading = useRef(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const card = cards[index]
 
@@ -18,11 +19,11 @@ export function Reader({ explainer }: { explainer: Explainer }) {
   }, [])
 
   useEffect(() => {
-    if (focusCard.current) {
+    if (focusHeading.current) {
       heading.current?.focus()
-      focusCard.current = false
+      focusHeading.current = false
     }
-  }, [index])
+  }, [index, isQuizOpen])
 
   function showCard(next: number) {
     if (next < 0 || next >= cards.length) return
@@ -31,9 +32,29 @@ export function Reader({ explainer }: { explainer: Explainer }) {
       return
     }
 
-    focusCard.current = true
+    focusHeading.current = true
     setIndex(next)
     saveCard(explainer, cards[next].id)
+  }
+
+  function showQuiz(open: boolean) {
+    focusHeading.current = true
+    setIsQuizOpen(open)
+  }
+
+  if (isQuizOpen) {
+    return (
+      <main id="main-content" className="shell page reader">
+        <button type="button" className="text-button back-link" onClick={() => showQuiz(false)}>
+          ← Back to cards
+        </button>
+        <div className="reader-intro">
+          <h1 ref={heading} tabIndex={-1}>Check your understanding</h1>
+          <p className="meta">{paper.title}</p>
+        </div>
+        <Quiz questions={quiz} />
+      </main>
+    )
   }
 
   return (
@@ -47,9 +68,10 @@ export function Reader({ explainer }: { explainer: Explainer }) {
           <p className="meta"><strong>Helpful background</strong> · {paper.prerequisites.join(', ')}</p>
         )}
         <div className="flex flex-wrap gap-x-5 gap-y-2">
-          <a href={paper.fullTextUrl}>Read original ({paper.version})</a>
+          <a href={paper.fullTextUrl} target="_blank" rel="noopener">
+            Manuscript <span className="sr-only">(opens in a new tab)</span>
+          </a>
           <a href="#glossary">Glossary</a>
-          <a href="#quiz">Quiz</a>
         </div>
       </div>
 
@@ -95,7 +117,7 @@ export function Reader({ explainer }: { explainer: Explainer }) {
         <div className="reader-controls">
           <button className="button" disabled={index === 0} onClick={() => showCard(index - 1)}>← Previous</button>
           {index === cards.length - 1
-            ? <a className="button button-primary" href="#quiz">Take the quiz →</a>
+            ? <button type="button" className="button button-primary" onClick={() => showQuiz(true)}>Ready for quiz →</button>
             : <button className="button button-primary" onClick={() => showCard(index + 1)}>Next →</button>}
         </div>
       </section>
@@ -108,7 +130,6 @@ export function Reader({ explainer }: { explainer: Explainer }) {
           ))}
         </dl>
       </section>
-      <Quiz questions={quiz} onReviewCard={(id) => showCard(cards.findIndex((item) => item.id === id))} />
       {review.status === 'draft' && review.notes.length > 0 && (
         <section className="reader-section" aria-labelledby="review-notes">
           <h2 id="review-notes">Review notes</h2>

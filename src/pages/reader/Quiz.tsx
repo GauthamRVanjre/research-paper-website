@@ -1,17 +1,11 @@
 import { useState } from 'react'
 import type { Explainer } from '../../papers'
 
-type Props = {
-  questions: Explainer['quiz']
-  onReviewCard: (cardId: string) => void
-}
-
-export function Quiz({ questions, onReviewCard }: Props) {
+export function Quiz({ questions }: { questions: Explainer['quiz'] }) {
   const [answers, setAnswers] = useState<Record<string, number>>({})
 
   return (
-    <section className="reader-section" aria-labelledby="quiz">
-      <h2 id="quiz" tabIndex={-1}>Check your understanding</h2>
+    <div className="space-y-4">
       {questions.map((question, index) => {
         const answer = answers[question.id]
         return (
@@ -32,13 +26,12 @@ export function Quiz({ questions, onReviewCard }: Props) {
               {answer !== undefined && (
                 <div className="answer">
                   <p><strong>{answer === question.correctIndex ? 'Correct. ' : 'Incorrect. '}</strong>{question.explanation}</p>
-                  <button className="text-button" onClick={() => onReviewCard(question.cardId)}>Review the related card</button>
                 </div>
               )}
             </div>
           </fieldset>
         )
       })}
-    </section>
+    </div>
   )
 }
