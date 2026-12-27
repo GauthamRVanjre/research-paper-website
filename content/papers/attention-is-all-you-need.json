@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "1706.03762",
+    "arxivId": "1706.03762",
+    "version": "v7",
+    "title": "Attention Is All You Need",
+    "authors": [
+      "Ashish Vaswani",
+      "Noam Shazeer",
+      "Niki Parmar",
+      "Jakob Uszkoreit",
+      "Llion Jones",
+      "Aidan N. Gomez",
+      "Łukasz Kaiser",
+      "Illia Polosukhin"
+    ],
+    "publishedDate": "2017-06-12",
+    "sourceUrl": "https://arxiv.org/abs/1706.03762v7",
+    "fullTextUrl": "https://arxiv.org/html/1706.03762v7",
+    "pdfUrl": "https://arxiv.org/pdf/1706.03762v7",
+    "topics": [
+      "Transformers",
+      "Machine translation"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [
+      "Basic programming",
+      "Familiarity with lists and weighted averages"
+    ],
+    "oneLiner": "Learn how the original Transformer uses attention to connect words, preserve order, and translate sentences."
+  },
+  "cards": [
+    {
+      "id": "sequential-bottleneck",
+      "type": "problem",
+      "title": "Why process a sentence in parallel?",
+      "explanation": "Earlier recurrent translation models carried a running state from one position to the next. Each step needed the previous step’s result, which limited how much work could run in parallel within one training example. The Transformer replaces that chain with attention, which gives positions a direct way to exchange information.",
+      "toyExample": "Illustrative: A running total must carry its previous result to the next step. Comparing each item in a list against all the others can be done in parallel.",
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/1706.03762v7#S1"
+      }
+    },
+    {
+      "id": "self-attention",
+      "type": "intuition",
+      "title": "How does a word use its context?",
+      "explanation": "Self-attention updates each token using information from its own sequence. In the encoder, a token can draw information from any input position, including its own. The model learns how to weight those contributions, so the same token can end up with a different representation in different sentences.",
+      "toyExample": "Illustrative: In “She tuned the bass,” the word “tuned” gives a clue that “bass” likely means an instrument.",
+      "source": {
+        "section": "3.2.3 Applications of Attention in our Model",
+        "url": "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS3"
+      }
+    },
+    {
+      "id": "query-key-value",
+      "type": "mechanism",
+      "title": "How does one attention head work?",
+      "explanation": "Each token supplies three learned vectors, or lists of numbers. A query is compared with keys to produce match scores. The model scales those scores and uses softmax to turn them into weights. It then mixes the value vectors using those weights to produce an updated representation.",
+      "toyExample": "Illustrative: If two values receive weights of 0.8 and 0.2, the first contributes four times as much to the weighted mix.",
+      "source": {
+        "section": "3.2.1 Scaled Dot-Product Attention",
+        "url": "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS1"
+      }
+    },
+    {
+      "id": "multiple-heads",
+      "type": "mechanism",
+      "title": "Why use more than one attention head?",
+      "explanation": "The Transformer runs several attention operations in parallel. Each head learns its own way to transform the queries, keys, and values before comparing them. The model joins and transforms the results so a token can gather different kinds of information from different positions in the same layer.",
+      "toyExample": "Illustrative: One head might pick up a nearby adjective while another picks up a distant verb. These are possible patterns rather than assigned jobs.",
+      "source": {
+        "section": "3.2.2 Multi-Head Attention",
+        "url": "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS2"
+      }
+    },
+    {
+      "id": "word-order",
+      "type": "mechanism",
+      "title": "Where does word order come from?",
+      "explanation": "The original Transformer adds a position vector to each token’s input representation before the first encoder or decoder layer. The paper constructs those vectors from sine and cosine waves at several frequencies. This gives the model information about where each token occurs in the sequence.",
+      "toyExample": "Illustrative: “Dogs chase cats” and “Cats chase dogs” share the same words. The position signals differ because the same words occupy different slots.",
+      "source": {
+        "section": "3.5 Positional Encoding",
+        "url": "https://arxiv.org/html/1706.03762v7#S3.SS5"
+      }
+    },
+    {
+      "id": "encoder-decoder",
+      "type": "mechanism",
+      "title": "How does the model translate a sentence?",
+      "explanation": "The encoder reads the whole input sentence and builds a representation of each token using information from across the sentence. The decoder looks at the encoded sentence and the translation it has produced so far to predict the next token. During training, a mask prevents a prediction from peeking at later tokens in the correct translation.",
+      "toyExample": "Illustrative: To translate “I read books,” the model can use the whole English sentence when choosing the next French token after “Je.” That French prefix is all it has produced at this point.",
+      "source": {
+        "section": "3.1 Encoder and Decoder Stacks",
+        "url": "https://arxiv.org/html/1706.03762v7#S3.SS1"
+      }
+    },
+    {
+      "id": "translation-evidence",
+      "type": "evidence",
+      "title": "What did the translation experiment show?",
+      "explanation": "The larger Transformer scored 28.4 BLEU on the WMT 2014 English-to-German translation test. BLEU measures overlap with reference translations. The highest earlier score listed in Table 2 was 26.36, from a group of models whose predictions were combined. This comparison is specific to that benchmark.",
+      "toyExample": null,
+      "source": {
+        "section": "6.1 Machine Translation",
+        "url": "https://arxiv.org/html/1706.03762v7#S6.SS1"
+      }
+    },
+    {
+      "id": "long-inputs",
+      "type": "limitation",
+      "title": "Why do long inputs cost more?",
+      "explanation": "Full self-attention compares every input position with every input position. Holding the vector size fixed, doubling the number of tokens quadruples the number of comparisons. The authors proposed limiting attention to nearby positions for very long sequences, which would force information from distant tokens to travel through more steps.",
+      "toyExample": "Illustrative: Four tokens give 16 ordered pairs, including self-pairs. Eight tokens give 64.",
+      "source": {
+        "section": "4 Why Self-Attention",
+        "url": "https://arxiv.org/html/1706.03762v7#S4"
+      }
+    },
+    {
+      "id": "reading-the-architecture",
+      "type": "takeaway",
+      "title": "Follow one token through the model",
+      "explanation": "Keep two ideas in mind. Attention lets tokens borrow useful information from other positions. The Transformer uses that idea both to understand the input sentence and to decide what to write next. During training, the correct translation is available with future positions masked, so many predictions can be computed together. When translating a new sentence, each prediction depends on the tokens already generated.",
+      "toyExample": null,
+      "source": {
+        "section": "3 Model Architecture",
+        "url": "https://arxiv.org/html/1706.03762v7#S3"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Token",
+      "definition": "A unit of text processed by the model, such as a word or part of a word."
+    },
+    {
+      "term": "Self-attention",
+      "definition": "An operation that updates a token’s representation by weighting and combining information from positions in the same sequence."
+    },
+    {
+      "term": "Softmax",
+      "definition": "A function that converts a list of scores into positive weights that sum to one."
+    },
+    {
+      "term": "Positional encoding",
+      "definition": "A numeric pattern added to a token’s representation to tell the model where the token occurs."
+    },
+    {
+      "term": "BLEU",
+      "definition": "A translation metric based on word and phrase overlap with reference translations, with a penalty for outputs that are too short."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "query-matches",
+      "question": "In one attention head, what does a query get compared with to produce match scores?",
+      "options": [
+        "The value vectors",
+        "The key vectors",
+        "The final translation"
+      ],
+      "correctIndex": 1,
+      "explanation": "The query scores keys. The resulting weights determine how much of each value vector enters the mix.",
+      "cardId": "query-key-value"
+    },
+    {
+      "id": "position-purpose",
+      "question": "Why does the original Transformer add positional encodings?",
+      "options": [
+        "To give the model information about token order",
+        "To turn translation quality into a score",
+        "To remove repeated words from the input"
+      ],
+      "correctIndex": 0,
+      "explanation": "Position signals give the model a way to distinguish the same tokens arranged in different orders.",
+      "cardId": "word-order"
+    },
+    {
+      "id": "long-input-cost",
+      "question": "If you double the number of tokens, how does the number of position pairs in full self-attention change?",
+      "options": [
+        "It stays the same",
+        "It doubles",
+        "It quadruples"
+      ],
+      "correctIndex": 2,
+      "explanation": "Both sides of the comparison double. Twice as many querying positions each compare with twice as many positions.",
+      "cardId": "long-inputs"
+    }
+  ],
+  "review": {
+    "status": "reviewed",
+    "notes": [
+      "Source-checked against arXiv v7 by Codex. Release approval is tracked in the production pull request.",
+      "The French BLEU score differs between Section 6.1 prose and Table 2. This explainer uses the English-to-German result."
+    ]
+  }
+}
