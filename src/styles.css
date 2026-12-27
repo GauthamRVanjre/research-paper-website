@@ -9,7 +9,6 @@
   --color-accent: #524676;
   --color-accent-hover: #403463;
   --color-example: #f2edf8;
-  --color-draft: #77512e;
   --font-sans: system-ui, sans-serif;
   --text-reading: 1.0625rem;
 }
@@ -36,7 +35,6 @@
   .paper-tile { @apply flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:p-8; }
   .paper-tile h2 a { @apply text-ink no-underline hover:underline; }
   .tag { @apply rounded-full bg-example px-3 py-1 text-sm font-medium text-accent; }
-  .draft { @apply text-sm font-medium text-draft; }
   .meta { @apply text-sm text-muted; }
   .button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent no-underline hover:bg-example disabled:border-line disabled:text-muted; }
   .button-primary { @apply bg-accent text-white hover:bg-accent-hover hover:text-white; }
@@ -48,7 +46,12 @@
   .card-progress progress { @apply h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-line accent-accent; }
   .card-progress progress::-webkit-progress-bar { @apply bg-line; }
   .card-progress progress::-webkit-progress-value { @apply rounded-full bg-accent; }
-  .lesson-card { @apply space-y-4 rounded-2xl border border-line bg-surface p-5 text-reading sm:p-8; touch-action: pan-y pinch-zoom; }
+  .lesson-card {
+    @apply space-y-3 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-reading sm:space-y-4 sm:p-8;
+    block-size: clamp(24rem, 85svh, 650px);
+    scrollbar-gutter: stable;
+    touch-action: pan-y pinch-zoom;
+  }
   .lesson-card a { @apply text-sm; }
   .category { @apply text-sm font-semibold text-accent; }
   .example { @apply rounded-lg bg-example px-4 py-3; }

@@ -87,6 +87,17 @@
       }
     },
     {
+      "id": "encoder-decoder",
+      "type": "mechanism",
+      "title": "How does the model translate a sentence?",
+      "explanation": "The encoder reads the whole input sentence and builds a representation of each token using information from across the sentence. The decoder looks at the encoded sentence and the translation it has produced so far to predict the next token. During training, a mask prevents a prediction from peeking at later tokens in the correct translation.",
+      "toyExample": "Illustrative: To translate “I read books,” the model can use the whole English sentence when choosing the next French token after “Je.” That French prefix is all it has produced at this point.",
+      "source": {
+        "section": "3.1 Encoder and Decoder Stacks",
+        "url": "https://arxiv.org/html/1706.03762v7#S3.SS1"
+      }
+    },
+    {
       "id": "translation-evidence",
       "type": "evidence",
       "title": "What did the translation experiment show?",
@@ -112,7 +123,7 @@
       "id": "reading-the-architecture",
       "type": "takeaway",
       "title": "Follow one token through the model",
-      "explanation": "Trace the two sides of the original model as you read the paper. The encoder builds representations of the source sentence. The decoder uses those representations and the target tokens it already has to predict the next token. Training can parallelize work across positions, while generation still proceeds one token at a time.",
+      "explanation": "Keep two ideas in mind. Attention lets tokens borrow useful information from other positions. The Transformer uses that idea both to understand the input sentence and to decide what to write next. During training, the correct translation is available with future positions masked, so many predictions can be computed together. When translating a new sentence, each prediction depends on the tokens already generated.",
       "toyExample": null,
       "source": {
         "section": "3 Model Architecture",
@@ -183,7 +194,6 @@
   "review": {
     "status": "draft",
     "notes": [
-      "Human review pending.",
       "The French BLEU score differs between Section 6.1 prose and Table 2. This explainer uses the English-to-German result."
     ]
   }

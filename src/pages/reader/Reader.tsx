@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Explainer } from '../../papers'
 import { CARD_LABELS, SWIPE_MIN_DISTANCE } from './constants'
+import { TransformerDiagram } from './TransformerDiagram'
 import { readCardIndex, saveCard } from './progress'
 import { Quiz } from './Quiz'
 
@@ -10,7 +11,7 @@ export function Reader({ explainer }: { explainer: Explainer }) {
   const [index, setIndex] = useState(() => readCardIndex(explainer))
   const [isQuizOpen, setIsQuizOpen] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
-  const focusHeading = useRef(false)
+  const focusHeading = useRef<'card' | 'view' | null>(null)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const card = cards[index]
 
@@ -18,10 +19,10 @@ export function Reader({ explainer }: { explainer: Explainer }) {
     window.scrollTo(0, 0)
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusHeading.current) {
-      heading.current?.focus()
-      focusHeading.current = false
+      heading.current?.focus({ preventScroll: focusHeading.current === 'card' })
+      focusHeading.current = null
     }
   }, [index, isQuizOpen])
 
@@ -32,13 +33,13 @@ export function Reader({ explainer }: { explainer: Explainer }) {
       return
     }
 
-    focusHeading.current = true
+    focusHeading.current = 'card'
     setIndex(next)
     saveCard(explainer, cards[next].id)
   }
 
   function showQuiz(open: boolean) {
-    focusHeading.current = true
+    focusHeading.current = 'view'
     setIsQuizOpen(open)
   }
 
@@ -61,7 +62,6 @@ export function Reader({ explainer }: { explainer: Explainer }) {
     <main id="main-content" className="shell page reader">
       <Link to="/" className="back-link">← Library</Link>
       <div className="reader-intro">
-        {review.status === 'draft' && <p className="draft">Draft for review</p>}
         <h1>{paper.title}</h1>
         <p className="meta">{paper.authors.join(', ')}</p>
         {paper.prerequisites.length > 0 && (
@@ -90,7 +90,10 @@ export function Reader({ explainer }: { explainer: Explainer }) {
           <progress id="reading-progress" value={index + 1} max={cards.length} />
         </div>
         <article
+          key={card.id}
           className="lesson-card"
+          tabIndex={0}
+          aria-labelledby="card-title"
           onTouchStart={(event) => {
             const touch = event.touches[0]
             touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
@@ -109,10 +112,13 @@ export function Reader({ explainer }: { explainer: Explainer }) {
           }}
         >
           <p className="category">{CARD_LABELS[card.type]}</p>
-          <h2 ref={heading} tabIndex={-1} aria-describedby="card-position">{card.title}</h2>
+          <h2 id="card-title" ref={heading} tabIndex={-1} aria-describedby="card-position">{card.title}</h2>
           <p>{card.explanation}</p>
           {card.toyExample && <p className="example">{card.toyExample}</p>}
-          <a href={card.source.url}>Paper source · {card.source.section}</a>
+          {paper.id === '1706.03762' && <TransformerDiagram cardId={card.id} />}
+          <a href={card.source.url} target="_blank" rel="noopener">
+            Paper source · {card.source.section} <span className="sr-only">(opens in a new tab)</span>
+          </a>
         </article>
         <div className="reader-controls">
           <button className="button" disabled={index === 0} onClick={() => showCard(index - 1)}>← Previous</button>
@@ -132,7 +138,7 @@ export function Reader({ explainer }: { explainer: Explainer }) {
       </section>
       {review.status === 'draft' && review.notes.length > 0 && (
         <section className="reader-section" aria-labelledby="review-notes">
-          <h2 id="review-notes">Review notes</h2>
+          <h2 id="review-notes">Source notes</h2>
           <ul className="list-disc pl-5">{review.notes.map((note) => <li key={note}>{note}</li>)}</ul>
         </section>
       )}

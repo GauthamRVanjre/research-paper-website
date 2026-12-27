@@ -11,12 +11,9 @@ export function Library() {
 
       {papers.length ? (
         <ul className="paper-grid">
-          {papers.map(({ paper, cards, review }) => (
+          {papers.map(({ paper, cards }) => (
             <li key={paper.id} className="paper-tile">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="tag capitalize">{paper.difficulty}</span>
-                {review.status === 'draft' && <span className="draft">Draft for review</span>}
-              </div>
+              <span className="tag self-start capitalize">{paper.difficulty}</span>
               <h2><Link to={`/papers/${paper.id}`}>{paper.title}</Link></h2>
               <p>{paper.oneLiner}</p>
               <p className="meta">{[paper.publishedDate?.slice(0, 4), ...paper.topics, `${cards.length} reading cards`].filter(Boolean).join(' · ')}</p>
