@@ -1,10 +1,10 @@
+import './styles.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom'
 import { papers } from './papers'
 import { Library } from './pages/library/Library'
 import { Reader } from './pages/reader/Reader'
-import './styles.css'
 
 function PaperRoute() {
   const { paperId } = useParams()
@@ -23,9 +23,9 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
-        <div className="shell flex items-center justify-between gap-4">
+        <div className="shell flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link to="/" className="brand">Paper Companion</Link>
-          <a href={`${import.meta.env.BASE_URL}research-paper-explainer.zip`} download>Download skill</a>
+          <a className="button button-primary button-mono" href={`${import.meta.env.BASE_URL}research-paper-explainer.zip`} download>Download skill</a>
         </div>
       </header>
       <Routes>

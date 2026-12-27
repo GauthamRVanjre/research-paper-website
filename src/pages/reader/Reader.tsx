@@ -5,6 +5,7 @@ import { CARD_LABELS, SWIPE_MIN_DISTANCE } from './constants'
 import { TransformerDiagram } from './TransformerDiagram'
 import { readCardIndex, saveCard } from './progress'
 import { Quiz } from './Quiz'
+import './quiz.css'
 
 export function Reader({ explainer }: { explainer: Explainer }) {
   const { paper, cards, glossary, quiz, review } = explainer
@@ -46,12 +47,13 @@ export function Reader({ explainer }: { explainer: Explainer }) {
   if (isQuizOpen) {
     return (
       <main id="main-content" className="shell page reader">
-        <button type="button" className="text-button back-link" onClick={() => showQuiz(false)}>
+        <button type="button" className="quiz-back" onClick={() => showQuiz(false)}>
           ← Back to cards
         </button>
-        <div className="reader-intro">
-          <h1 ref={heading} tabIndex={-1}>Check your understanding</h1>
-          <p className="meta">{paper.title}</p>
+        <div className="quiz-intro">
+          <p className="quiz-paper">{paper.title}</p>
+          <h1 ref={heading} tabIndex={-1}>Quick Comprehension Quiz ({quiz.length} Questions)</h1>
+          <p className="quiz-description">Choose one answer per question, then submit to check your understanding.</p>
         </div>
         <Quiz questions={quiz} />
       </main>

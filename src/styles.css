@@ -1,23 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #faf7ef;
-  --color-surface: #fffdf8;
-  --color-ink: #25222c;
-  --color-muted: #625c69;
-  --color-line: #e4ddd2;
-  --color-accent: #524676;
-  --color-accent-hover: #403463;
-  --color-example: #f2edf8;
-  --font-sans: system-ui, sans-serif;
+  --color-paper: #faf8f5;
+  --color-surface: #fff;
+  --color-ink: #191c20;
+  --color-muted: #58413c;
+  --color-line: #e0bfb9;
+  --color-accent: #a6331b;
+  --color-action: #b13f28;
+  --color-accent-hover: #891e07;
+  --color-example: #fbede9;
+  --color-option: #f6f6fa;
+  --color-success: #1d6a51;
+  --color-success-surface: #edf8f3;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: Geist, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --text-reading: 1.0625rem;
+  --text-body: 0.9375rem;
 }
 
 @layer base {
+  html { scroll-padding-top: 7rem; }
   body { @apply bg-paper text-ink font-sans leading-relaxed; }
   a { @apply text-accent underline decoration-1 underline-offset-4; }
   a:hover { @apply text-accent-hover; }
   :focus-visible { @apply outline-2 outline-offset-4 outline-accent; }
+  h1, h2 { @apply font-display; }
   h1 { @apply text-4xl sm:text-5xl font-semibold tracking-tight leading-tight; }
   h2 { @apply text-2xl font-semibold tracking-tight leading-snug; }
   button:not(:disabled) { @apply cursor-pointer; }
@@ -26,9 +35,11 @@
 @layer components {
   .shell { @apply mx-auto w-full max-w-5xl px-5 sm:px-8; }
   .page { @apply py-10 sm:py-16; }
-  .site-header { @apply border-b border-line bg-surface py-4; }
-  .brand { @apply font-semibold text-ink no-underline; }
-  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:z-10 focus:top-3 focus:left-3 focus:bg-surface focus:p-3; }
+  .site-header { @apply sticky top-0 z-20 border-b border-line/45 bg-surface/90 py-3 backdrop-blur-md; }
+  .site-header .shell { @apply max-w-6xl; }
+  .site-header .button { @apply rounded-sm; }
+  .brand { @apply font-display text-xl font-bold tracking-tight text-ink no-underline sm:text-[1.75rem]; }
+  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:z-30 focus:top-3 focus:left-3 focus:bg-surface focus:p-3; }
   .library-intro { @apply mb-10 max-w-2xl space-y-4; }
   .library-intro p { @apply text-reading text-muted; }
   .paper-grid { @apply grid gap-5 md:grid-cols-2; }
@@ -37,7 +48,8 @@
   .tag { @apply rounded-full bg-example px-3 py-1 text-sm font-medium text-accent; }
   .meta { @apply text-sm text-muted; }
   .button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent no-underline hover:bg-example disabled:border-line disabled:text-muted; }
-  .button-primary { @apply bg-accent text-white hover:bg-accent-hover hover:text-white; }
+  .button-primary { @apply border-action bg-action text-white hover:border-accent-hover hover:bg-accent-hover hover:text-white; }
+  .button-mono { @apply font-mono text-xs font-medium; }
   .back-link { @apply text-sm; }
   .reader { @apply max-w-3xl; }
   .reader-intro { @apply my-7 space-y-3; }
@@ -60,11 +72,4 @@
   .reader-section dl { @apply grid gap-3; }
   .reader-section dt { @apply font-semibold; }
   .reader-section dd { @apply text-muted; }
-  .quiz-question { @apply min-w-0 space-y-2 py-2; }
-  .quiz-question legend { @apply font-semibold; }
-  .quiz-option { @apply flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface px-3 py-2; }
-  .quiz-option input { @apply mt-1 accent-accent; }
-  .quiz-option:has(input:checked) { @apply border-accent bg-example; }
-  .answer { @apply space-y-2 rounded-lg bg-example px-4 py-3; }
-  .text-button { @apply text-accent underline underline-offset-4; }
 }
