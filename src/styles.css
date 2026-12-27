@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf7ef;
+  --color-surface: #fffdf8;
+  --color-ink: #25222c;
+  --color-muted: #625c69;
+  --color-line: #e4ddd2;
+  --color-accent: #524676;
+  --color-accent-hover: #403463;
+  --color-example: #f2edf8;
+  --color-draft: #77512e;
+  --font-sans: system-ui, sans-serif;
+  --text-reading: 1.0625rem;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans leading-relaxed; }
+  a { @apply text-accent underline decoration-1 underline-offset-4; }
+  a:hover { @apply text-accent-hover; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-accent; }
+  h1 { @apply text-4xl sm:text-5xl font-semibold tracking-tight leading-tight; }
+  h2 { @apply text-2xl font-semibold tracking-tight leading-snug; }
+  button:not(:disabled) { @apply cursor-pointer; }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-5xl px-5 sm:px-8; }
+  .page { @apply py-10 sm:py-16; }
+  .site-header { @apply border-b border-line bg-surface py-4; }
+  .brand { @apply font-semibold text-ink no-underline; }
+  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:z-10 focus:top-3 focus:left-3 focus:bg-surface focus:p-3; }
+  .library-intro { @apply mb-10 max-w-2xl space-y-4; }
+  .library-intro p { @apply text-reading text-muted; }
+  .paper-grid { @apply grid gap-5 md:grid-cols-2; }
+  .paper-tile { @apply flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:p-8; }
+  .paper-tile h2 a { @apply text-ink no-underline hover:underline; }
+  .tag { @apply rounded-full bg-example px-3 py-1 text-sm font-medium text-accent; }
+  .draft { @apply text-sm font-medium text-draft; }
+  .meta { @apply text-sm text-muted; }
+  .button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent no-underline hover:bg-example disabled:border-line disabled:text-muted; }
+  .button-primary { @apply bg-accent text-white hover:bg-accent-hover hover:text-white; }
+  .back-link { @apply text-sm; }
+  .reader { @apply max-w-3xl; }
+  .reader-intro { @apply my-7 space-y-3; }
+  .reader-intro h1 { @apply text-3xl sm:text-4xl; }
+  .card-progress { @apply mb-3 flex flex-wrap items-center gap-3 text-sm text-muted; }
+  .card-progress progress { @apply h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-line accent-accent; }
+  .card-progress progress::-webkit-progress-bar { @apply bg-line; }
+  .card-progress progress::-webkit-progress-value { @apply rounded-full bg-accent; }
+  .lesson-card { @apply space-y-4 rounded-2xl border border-line bg-surface p-5 text-reading sm:p-8; touch-action: pan-y pinch-zoom; }
+  .lesson-card a { @apply text-sm; }
+  .category { @apply text-sm font-semibold text-accent; }
+  .example { @apply rounded-lg bg-example px-4 py-3; }
+  .reader-controls { @apply mt-4 flex items-center justify-between gap-2; }
+  .reader-section { @apply mt-10 space-y-4 border-t border-line pt-7; }
+  .reader-section dl { @apply grid gap-3; }
+  .reader-section dt { @apply font-semibold; }
+  .reader-section dd { @apply text-muted; }
+  .quiz-question { @apply min-w-0 space-y-2 py-2; }
+  .quiz-question legend { @apply font-semibold; }
+  .quiz-option { @apply flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface px-3 py-2; }
+  .quiz-option input { @apply mt-1 accent-accent; }
+  .quiz-option:has(input:checked) { @apply border-accent bg-example; }
+  .answer { @apply space-y-2 rounded-lg bg-example px-4 py-3; }
+  .text-button { @apply text-accent underline underline-offset-4; }
+}

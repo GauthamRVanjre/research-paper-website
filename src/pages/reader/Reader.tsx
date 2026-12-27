@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import type { Explainer } from '../../papers'
+import { CARD_LABELS, SWIPE_MIN_DISTANCE } from './constants'
+import { readCardIndex, saveCard } from './progress'
+import { Quiz } from './Quiz'
+
+export function Reader({ explainer }: { explainer: Explainer }) {
+  const { paper, cards, glossary, quiz, review } = explainer
+  const [index, setIndex] = useState(() => readCardIndex(explainer))
+  const heading = useRef<HTMLHeadingElement>(null)
+  const focusCard = useRef(false)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  const card = cards[index]
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+
+  useEffect(() => {
+    if (focusCard.current) {
+      heading.current?.focus()
+      focusCard.current = false
+    }
+  }, [index])
+
+  function showCard(next: number) {
+    if (next < 0 || next >= cards.length) return
+    if (index === next) {
+      heading.current?.focus()
+      return
+    }
+
+    focusCard.current = true
+    setIndex(next)
+    saveCard(explainer, cards[next].id)
+  }
+
+  return (
+    <main id="main-content" className="shell page reader">
+      <Link to="/" className="back-link">← Library</Link>
+      <div className="reader-intro">
+        {review.status === 'draft' && <p className="draft">Draft for review</p>}
+        <h1>{paper.title}</h1>
+        <p className="meta">{paper.authors.join(', ')}</p>
+        {paper.prerequisites.length > 0 && (
+          <p className="meta"><strong>Helpful background</strong> · {paper.prerequisites.join(', ')}</p>
+        )}
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <a href={paper.fullTextUrl}>Read original ({paper.version})</a>
+          <a href="#glossary">Glossary</a>
+          <a href="#quiz">Quiz</a>
+        </div>
+      </div>
+
+      <section
+        aria-label="Reading cards"
+        onKeyDown={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault()
+            showCard(index + (event.key === 'ArrowRight' ? 1 : -1))
+          }
+        }}
+      >
+        <div className="card-progress">
+          <label id="card-position" htmlFor="reading-progress">Card {index + 1} of {cards.length}</label>
+          <progress id="reading-progress" value={index + 1} max={cards.length} />
+        </div>
+        <article
+          className="lesson-card"
+          onTouchStart={(event) => {
+            const touch = event.touches[0]
+            touchStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+          }}
+          onTouchCancel={() => { touchStart.current = null }}
+          onTouchEnd={(event) => {
+            const start = touchStart.current
+            touchStart.current = null
+            if (!start || event.touches.length) return
+            const touch = event.changedTouches[0]
+            const x = touch.clientX - start.x
+            const y = touch.clientY - start.y
+            if (Math.abs(x) >= SWIPE_MIN_DISTANCE && Math.abs(x) > Math.abs(y)) {
+              showCard(index + (x < 0 ? 1 : -1))
+            }
+          }}
+        >
+          <p className="category">{CARD_LABELS[card.type]}</p>
+          <h2 ref={heading} tabIndex={-1} aria-describedby="card-position">{card.title}</h2>
+          <p>{card.explanation}</p>
+          {card.toyExample && <p className="example">{card.toyExample}</p>}
+          <a href={card.source.url}>Paper source · {card.source.section}</a>
+        </article>
+        <div className="reader-controls">
+          <button className="button" disabled={index === 0} onClick={() => showCard(index - 1)}>← Previous</button>
+          {index === cards.length - 1
+            ? <a className="button button-primary" href="#quiz">Take the quiz →</a>
+            : <button className="button button-primary" onClick={() => showCard(index + 1)}>Next →</button>}
+        </div>
+      </section>
+
+      <section className="reader-section" aria-labelledby="glossary">
+        <h2 id="glossary" tabIndex={-1}>Glossary</h2>
+        <dl>
+          {glossary.map(({ term, definition }) => (
+            <div key={term}><dt>{term}</dt><dd>{definition}</dd></div>
+          ))}
+        </dl>
+      </section>
+      <Quiz questions={quiz} onReviewCard={(id) => showCard(cards.findIndex((item) => item.id === id))} />
+      {review.status === 'draft' && review.notes.length > 0 && (
+        <section className="reader-section" aria-labelledby="review-notes">
+          <h2 id="review-notes">Review notes</h2>
+          <ul className="list-disc pl-5">{review.notes.map((note) => <li key={note}>{note}</li>)}</ul>
+        </section>
+      )}
+    </main>
+  )
+}
