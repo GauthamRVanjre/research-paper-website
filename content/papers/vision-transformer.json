@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "2010.11929",
+    "arxivId": "2010.11929",
+    "version": "v2",
+    "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "authors": [
+      "Alexey Dosovitskiy",
+      "Lucas Beyer",
+      "Alexander Kolesnikov",
+      "Dirk Weissenborn",
+      "Xiaohua Zhai",
+      "Thomas Unterthiner",
+      "Mostafa Dehghani",
+      "Matthias Minderer",
+      "Georg Heigold",
+      "Sylvain Gelly",
+      "Jakob Uszkoreit",
+      "Neil Houlsby"
+    ],
+    "publishedDate": "2020-10-22",
+    "sourceUrl": "https://arxiv.org/abs/2010.11929v2",
+    "fullTextUrl": "https://arxiv.org/html/2010.11929v2",
+    "pdfUrl": "https://arxiv.org/pdf/2010.11929v2",
+    "topics": [
+      "Transformers",
+      "Computer vision"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [
+      "Transformer encoders",
+      "Image classification"
+    ],
+    "oneLiner": "See how Vision Transformer turns images into patch sequences and learns to classify them."
+  },
+  "cards": [
+    {
+      "id": "image-sequence",
+      "type": "problem",
+      "title": "How can a Transformer read an image?",
+      "explanation": "A Transformer encoder expects a sequence of vectors, while an image is a two-dimensional grid. Using every pixel as a separate token would make the sequence very long. The paper adapts the encoder by representing an image as a sequence of fixed-size, nonoverlapping patches.",
+      "toyExample": null,
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    },
+    {
+      "id": "patch-projection",
+      "type": "mechanism",
+      "title": "Turn each patch into a token",
+      "explanation": "ViT flattens the pixels and color channels of each patch into one long vector. A shared learned linear projection maps each flattened patch to the width the Transformer expects. The resulting patch embeddings make up the sequence that the encoder processes.",
+      "toyExample": "Illustrative: A 32-by-32 image cut into 16-by-16 patches produces four patch vectors.",
+      "source": {
+        "section": "3.1 Vision Transformer (ViT)",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    },
+    {
+      "id": "class-token",
+      "type": "mechanism",
+      "title": "Give the encoder position and a place to summarize",
+      "explanation": "The model adds learned position embeddings so equally colored patches at different locations can be distinguished. It also prepends a learned classification token. After the encoder mixes information across the sequence, the final state of that extra token provides the representation used for classification.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1 Vision Transformer (ViT)",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    },
+    {
+      "id": "transfer-resolution",
+      "type": "example",
+      "title": "Adapt the trained encoder to a new dataset",
+      "explanation": "For transfer, the authors replace the original prediction head with one sized for the downstream classes. If fine-tuning uses a larger image resolution with the same patch size, more patch positions are needed. The authors resize the learned patch position embeddings by applying two-dimensional interpolation.",
+      "toyExample": "Illustrative: With 16-by-16 patches, increasing an image from 32 to 64 pixels on each side increases the patch count from four to sixteen.",
+      "source": {
+        "section": "3.2 Fine-tuning and Higher Resolution",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    },
+    {
+      "id": "data-scaling",
+      "type": "evidence",
+      "title": "Compare pretraining at different data scales",
+      "explanation": "The authors compare Vision Transformers with BiT ResNets when transferring to ImageNet. In the reported experiment, large ViT variants lagged the ResNet baselines with smaller pretraining datasets, then compared more favorably as pretraining data increased. The conclusion depends on the scale of the experimental setup.",
+      "toyExample": null,
+      "source": {
+        "section": "4.3 Pre-training Data Requirements",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    },
+    {
+      "id": "spatial-priors",
+      "type": "limitation",
+      "title": "What does a plain ViT encode about nearby pixels?",
+      "explanation": "Convolutional networks build in a preference for local patterns and use the same filters across the image. ViT’s attention can connect distant patches immediately, with little built-in knowledge of locality beyond the patching operation. The paper links this weaker image-specific bias to the large pretraining datasets used in its best results.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1 Vision Transformer (ViT)",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    },
+    {
+      "id": "general-encoder",
+      "type": "takeaway",
+      "title": "Separate token design from encoder design",
+      "explanation": "ViT shows that you can keep a general sequence encoder and change how input data becomes tokens. Patch size affects sequence length, while the positional embeddings provide the spatial clues the encoder needs. The output head controls what predictions the resulting representation is trained to make.",
+      "toyExample": null,
+      "source": {
+        "section": "5 Conclusion",
+        "url": "https://arxiv.org/html/2010.11929v2"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Patch",
+      "definition": "A fixed-size block of neighboring image pixels."
+    },
+    {
+      "term": "Projection",
+      "definition": "A learned mapping from one vector size to another."
+    },
+    {
+      "term": "Classification token",
+      "definition": "An extra learned input token whose final representation feeds the classifier."
+    },
+    {
+      "term": "Fine-tuning",
+      "definition": "Updating a pretrained model on a downstream task."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-patch-projection",
+      "question": "What is one input token in the basic vision model derived from?",
+      "options": [
+        "A flattened image patch passed through a learned projection",
+        "An entire image class name",
+        "A full convolutional feature pyramid"
+      ],
+      "correctIndex": 0,
+      "explanation": "The basic model flattens each nonoverlapping patch and maps it to the encoder’s embedding width.",
+      "cardId": "patch-projection"
+    },
+    {
+      "id": "check-class-token",
+      "question": "Which representation feeds the paper’s ViT classifier?",
+      "options": [
+        "The first raw pixel value",
+        "The classification token’s final encoder state",
+        "The numeric index of the final patch"
+      ],
+      "correctIndex": 1,
+      "explanation": "The extra classification token gathers context through the encoder and provides the representation used by the classifier.",
+      "cardId": "class-token"
+    },
+    {
+      "id": "check-transfer-resolution",
+      "question": "What changes when image width and height double and patch size stays fixed?",
+      "options": [
+        "The patch count remains constant",
+        "Every patch now represents the entire image",
+        "There are four times as many patch positions"
+      ],
+      "correctIndex": 2,
+      "explanation": "Doubling each spatial dimension doubles the patch count along each axis, multiplying the total by four.",
+      "cardId": "transfer-resolution"
+    }
+  ]
+}

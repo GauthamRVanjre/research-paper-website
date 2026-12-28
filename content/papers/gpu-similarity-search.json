@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "1702.08734",
+    "arxivId": "1702.08734",
+    "version": "v1",
+    "title": "Billion-scale similarity search with GPUs",
+    "authors": [
+      "Jeff Johnson",
+      "Matthijs Douze",
+      "Hervé Jégou"
+    ],
+    "publishedDate": "2017-02-28",
+    "sourceUrl": "https://arxiv.org/abs/1702.08734v1",
+    "fullTextUrl": "https://arxiv.org/html/1702.08734v1",
+    "pdfUrl": "https://arxiv.org/pdf/1702.08734v1",
+    "topics": [
+      "Vector search",
+      "GPU computing"
+    ],
+    "difficulty": "advanced",
+    "prerequisites": [
+      "Vector distances",
+      "Basic parallel computing"
+    ],
+    "oneLiner": "Learn how GPU top-k selection and compressed vector indexes address different bottlenecks in similarity search."
+  },
+  "cards": [
+    {
+      "id": "neighbor-search",
+      "type": "problem",
+      "title": "Where does the work in vector search come from?",
+      "explanation": "Similarity search returns the database vectors nearest to a query under a chosen distance measure. An exact scan computes a distance to every database vector, then extracts the smallest distances. With a very large database, both calculating those distances and choosing the winners can become bottlenecks.",
+      "toyExample": null,
+      "source": {
+        "section": "2 Problem statement",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    },
+    {
+      "id": "top-k",
+      "type": "mechanism",
+      "title": "Keep the best candidates on the GPU",
+      "explanation": "WarpSelect distributes selection across a group of GPU threads called a warp. It keeps candidate queues in registers, the fast storage directly available to threads. The queues are updated as values arrive, with periodic merges to keep the smallest candidates the search needs.",
+      "toyExample": "Illustrative: If only two results are needed, a newly seen distance of 3 can replace a retained distance of 5 while a distance of 8 is discarded.",
+      "source": {
+        "section": "4.2 WarpSelect",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    },
+    {
+      "id": "product-quantization",
+      "type": "mechanism",
+      "title": "Store short codes for vector blocks",
+      "explanation": "Product quantization partitions a vector into blocks. For each block, a learned table of representative blocks lets the index store a short code in place of the original values. At query time, distances to these representatives can be computed once and looked up while scoring many encoded vectors.",
+      "toyExample": "Illustrative: Instead of saving all coordinates in one block, save the ID of the representative block closest to those coordinates.",
+      "source": {
+        "section": "2 Problem statement",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    },
+    {
+      "id": "inverted-lists",
+      "type": "intuition",
+      "title": "Narrow the search before scoring codes",
+      "explanation": "IVFADC combines coarse clustering with compressed residuals. Each database vector goes into an inverted list based on its coarse cluster, and the index compresses its difference from that cluster center. At search time the system probes nearby lists and estimates distances within those lists using the stored codes.",
+      "toyExample": null,
+      "source": {
+        "section": "5.2 IVFADC indexing",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    },
+    {
+      "id": "benchmark",
+      "type": "evidence",
+      "title": "Read the billion-scale result with its hardware",
+      "explanation": "On Deep1B, the authors report building a higher-quality graph of one billion vectors in about half a day with four GPUs. They build the index and find ten neighbors per vector, then assess quality against the exact ten nearest neighbors for sampled queries. This is an end-to-end batch result.",
+      "toyExample": null,
+      "source": {
+        "section": "6.5 The k-NN graph",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    },
+    {
+      "id": "recall-tradeoff",
+      "type": "limitation",
+      "title": "Approximation can miss true neighbors",
+      "explanation": "If the index probes only a few clusters, a close vector in an unvisited cluster will never be considered. Compressed codes introduce a second source of approximation, since their estimated distances may change the ranking. More probes or more detailed codes can improve recall, with extra search or storage cost.",
+      "toyExample": null,
+      "source": {
+        "section": "6.4 Billion-scale approximate search",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    },
+    {
+      "id": "choose-search",
+      "type": "takeaway",
+      "title": "Match the search design to your constraints",
+      "explanation": "An exact scan and a compressed index solve different problems. Use the exact result as a reference for accuracy, and judge the approximate index by recall, latency, and memory together. A fast top-k implementation helps both approaches by avoiding selection work that would otherwise dominate at scale.",
+      "toyExample": null,
+      "source": {
+        "section": "7 Conclusion",
+        "url": "https://arxiv.org/html/1702.08734v1"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "k-nearest neighbors",
+      "definition": "The k database items closest to a query according to a distance measure."
+    },
+    {
+      "term": "Warp",
+      "definition": "A group of GPU threads that execute together."
+    },
+    {
+      "term": "Product quantization",
+      "definition": "Compressing a vector by coding each of its blocks separately."
+    },
+    {
+      "term": "Recall",
+      "definition": "The fraction of true neighbors retrieved by the search."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-top-k",
+      "question": "Which job does WarpSelect perform?",
+      "options": [
+        "Select the k smallest candidate distances",
+        "Learn the vector embeddings from a text corpus",
+        "Assign a semantic label to each result"
+      ],
+      "correctIndex": 0,
+      "explanation": "WarpSelect is a GPU selection primitive that keeps the best candidates as distances arrive.",
+      "cardId": "top-k"
+    },
+    {
+      "id": "check-product-quantization",
+      "question": "What is stored for each block in product quantization?",
+      "options": [
+        "Every measured distance to every query",
+        "An ID for a representative block",
+        "A copy of the complete original dataset"
+      ],
+      "correctIndex": 1,
+      "explanation": "Each code identifies a representative from a learned table, avoiding storage of the original block’s full coordinates.",
+      "cardId": "product-quantization"
+    },
+    {
+      "id": "check-recall-tradeoff",
+      "question": "Why can probing too few inverted lists reduce recall?",
+      "options": [
+        "It changes the original query into a label",
+        "It makes an exact scan return duplicate vectors",
+        "A real neighbor may be assigned to an unvisited list"
+      ],
+      "correctIndex": 2,
+      "explanation": "An index cannot return a vector from a list that it never searches.",
+      "cardId": "recall-tradeoff"
+    }
+  ]
+}

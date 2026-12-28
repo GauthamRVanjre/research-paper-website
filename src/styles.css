@@ -44,8 +44,7 @@
   .library-intro p { @apply text-reading text-muted; }
   .paper-grid { @apply grid gap-5 md:grid-cols-2; }
   .paper-tile { @apply flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:p-8; }
-  .paper-tile h2 a { @apply text-ink no-underline hover:underline; }
-  .tag { @apply rounded-full bg-example px-3 py-1 text-sm font-medium text-accent; }
+  .paper-tile h3 a { @apply text-ink no-underline hover:underline; }
   .meta { @apply text-sm text-muted; }
   .button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent no-underline hover:bg-example disabled:border-line disabled:text-muted; }
   .button-primary { @apply border-action bg-action text-white hover:border-accent-hover hover:bg-accent-hover hover:text-white; }

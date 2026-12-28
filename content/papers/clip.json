@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "2103.00020",
+    "arxivId": "2103.00020",
+    "version": "v1",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "authors": [
+      "Alec Radford",
+      "Jong Wook Kim",
+      "Chris Hallacy",
+      "Aditya Ramesh",
+      "Gabriel Goh",
+      "Sandhini Agarwal",
+      "Girish Sastry",
+      "Amanda Askell",
+      "Pamela Mishkin",
+      "Jack Clark",
+      "Gretchen Krueger",
+      "Ilya Sutskever"
+    ],
+    "publishedDate": "2021-02-26",
+    "sourceUrl": "https://arxiv.org/abs/2103.00020v1",
+    "fullTextUrl": "https://arxiv.org/html/2103.00020v1",
+    "pdfUrl": "https://arxiv.org/pdf/2103.00020v1",
+    "topics": [
+      "Vision and language",
+      "Contrastive learning"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [
+      "Embeddings",
+      "Image classification"
+    ],
+    "oneLiner": "Learn how CLIP pairs images and text during training and uses class descriptions for zero-shot classification."
+  },
+  "cards": [
+    {
+      "id": "fixed-labels",
+      "type": "problem",
+      "title": "Why learn from text paired with images?",
+      "explanation": "A typical image classifier is trained with a fixed list of categories and the corresponding labeled examples. The authors investigate whether naturally occurring text paired with images can provide broader supervision. The text can describe many visual ideas without assigning every example to a single predetermined class.",
+      "toyExample": null,
+      "source": {
+        "section": "1 Introduction and Motivating Work",
+        "url": "https://arxiv.org/html/2103.00020v1"
+      }
+    },
+    {
+      "id": "shared-embedding",
+      "type": "mechanism",
+      "title": "Train separate encoders to agree on matched pairs",
+      "explanation": "CLIP uses an image encoder and a text encoder to map inputs into comparable vector representations. Within a batch, it scores each image against each text. The training loss encourages the real pairings to score above the other combinations in both the image-to-text and text-to-image directions.",
+      "toyExample": "Illustrative: With three image–text pairs, each image has one matching text and two other texts in the batch.",
+      "source": {
+        "section": "2.3 Selecting an Efficient Pre-Training Method",
+        "url": "https://arxiv.org/html/2103.00020v1"
+      }
+    },
+    {
+      "id": "class-prompts",
+      "type": "mechanism",
+      "title": "Turn class descriptions into a classifier",
+      "explanation": "To classify an image, CLIP embeds a text description for each candidate class and compares those vectors with the image vector. The candidate with the highest similarity is the prediction. The paper uses natural-language templates to give class names visual context without fitting a classifier on labeled examples from the test task.",
+      "toyExample": "Illustrative: Compare a photo’s vector with embeddings for ‘a photo of a spoon’ and ‘a photo of a fork’.",
+      "source": {
+        "section": "3.1.2 Using CLIP for Zero-Shot Transfer",
+        "url": "https://arxiv.org/html/2103.00020v1"
+      }
+    },
+    {
+      "id": "imagenet-transfer",
+      "type": "evidence",
+      "title": "Measure what zero-shot transfer can do",
+      "explanation": "In the paper’s zero-shot evaluation on ImageNet, CLIP reached the accuracy of the original supervised ResNet-50 comparison without training on ImageNet examples for that task. The authors also tested transfer on other datasets and observed substantial variation in performance across them.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1.5 Analysis of Zero-Shot CLIP Performance",
+        "url": "https://arxiv.org/html/2103.00020v1"
+      }
+    },
+    {
+      "id": "fine-grained-limits",
+      "type": "limitation",
+      "title": "Check the task before assuming it transfers",
+      "explanation": "The paper reports problems on some specialized tasks, including counting and distinguishing certain fine-grained visual categories. It also notes that poor zero-shot performance can reflect a mismatch between how a task is phrased and what the model learned. A high result on a general benchmark leaves these cases open.",
+      "toyExample": null,
+      "source": {
+        "section": "6 Limitations",
+        "url": "https://arxiv.org/html/2103.00020v1"
+      }
+    },
+    {
+      "id": "natural-language-interface",
+      "type": "takeaway",
+      "title": "Treat the label wording as part of the model input",
+      "explanation": "Once trained, CLIP can reuse its encoders with a different list of class descriptions. The classes and their text wording therefore influence its predictions directly. Evaluate the chosen labels and templates on examples from the task you care about before relying on the resulting classifier.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1.4 Prompt Engineering and Ensembling",
+        "url": "https://arxiv.org/html/2103.00020v1"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Encoder",
+      "definition": "A model that turns an input into a vector representation."
+    },
+    {
+      "term": "Contrastive learning",
+      "definition": "A training method that scores related examples above alternatives."
+    },
+    {
+      "term": "Cosine similarity",
+      "definition": "A comparison of how closely two vectors point in the same direction."
+    },
+    {
+      "term": "Zero-shot classification",
+      "definition": "Predicting classes without training on labeled examples for that downstream task."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-shared-embedding",
+      "question": "Which image–text combinations should get the highest scores during training?",
+      "options": [
+        "All combinations equally",
+        "The matching image–text pairs",
+        "Only pairs made from two text inputs"
+      ],
+      "correctIndex": 1,
+      "explanation": "The two encoders learn to place matching images and text closer together than mismatched pairs in the batch.",
+      "cardId": "shared-embedding"
+    },
+    {
+      "id": "check-class-prompts",
+      "question": "How does CLIP get a vector for a new class at evaluation time?",
+      "options": [
+        "It runs a text description through the text encoder",
+        "It retrains its image encoder on labeled examples for the class",
+        "It uses the index of the class in the alphabet"
+      ],
+      "correctIndex": 0,
+      "explanation": "An encoded class description gives CLIP a vector it can compare directly with the encoded image.",
+      "cardId": "class-prompts"
+    },
+    {
+      "id": "check-fine-grained-limits",
+      "question": "What does a strong ImageNet result tell you about counting objects?",
+      "options": [
+        "The model counts objects accurately in every image",
+        "Counting needs no additional evaluation",
+        "Counting still needs its own evaluation"
+      ],
+      "correctIndex": 2,
+      "explanation": "The paper identifies counting as a weakness despite strong performance on some general classification benchmarks.",
+      "cardId": "fine-grained-limits"
+    }
+  ]
+}

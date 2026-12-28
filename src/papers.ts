@@ -34,12 +34,8 @@ export type Explainer = {
     explanation: string
     cardId: string
   }[]
-  review: { status: 'draft' | 'reviewed'; notes: string[] }
 }
 
-const reviewed = import.meta.glob<Explainer>('../content/papers/*.json', { eager: true, import: 'default' })
-const drafts = import.meta.env.DEV || import.meta.env.MODE === 'review'
-  ? import.meta.glob<Explainer>('../content/drafts/*.json', { eager: true, import: 'default' })
-  : {}
-
-export const papers = [...Object.values(reviewed), ...Object.values(drafts)]
+export const papers = Object.values(
+  import.meta.glob<Explainer>('../content/papers/*.json', { eager: true, import: 'default' }),
+)
