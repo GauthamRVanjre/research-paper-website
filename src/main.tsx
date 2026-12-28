@@ -1,4 +1,5 @@
 import './styles.css'
+import { Analytics } from '@vercel/analytics/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useParams } from 'react-router-dom'
@@ -33,6 +34,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/papers/:paperId" element={<PaperRoute />} />
         <Route path="*" element={<PaperRoute />} />
       </Routes>
+      <Analytics />
     </BrowserRouter>
   </StrictMode>,
 )
