@@ -8,7 +8,7 @@ import { Quiz } from './Quiz'
 import './quiz.css'
 
 export function Reader({ explainer }: { explainer: Explainer }) {
-  const { paper, cards, glossary, quiz, review } = explainer
+  const { paper, cards, glossary, quiz } = explainer
   const [index, setIndex] = useState(() => readCardIndex(explainer))
   const [isQuizOpen, setIsQuizOpen] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -138,12 +138,6 @@ export function Reader({ explainer }: { explainer: Explainer }) {
           ))}
         </dl>
       </section>
-      {review.status === 'draft' && review.notes.length > 0 && (
-        <section className="reader-section" aria-labelledby="review-notes">
-          <h2 id="review-notes">Source notes</h2>
-          <ul className="list-disc pl-5">{review.notes.map((note) => <li key={note}>{note}</li>)}</ul>
-        </section>
-      )}
     </main>
   )
 }

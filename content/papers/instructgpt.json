@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "2203.02155",
+    "arxivId": "2203.02155",
+    "version": "v1",
+    "title": "Training language models to follow instructions with human feedback",
+    "authors": [
+      "Long Ouyang",
+      "Jeff Wu",
+      "Xu Jiang",
+      "Diogo Almeida",
+      "Carroll L. Wainwright",
+      "Pamela Mishkin",
+      "Chong Zhang",
+      "Sandhini Agarwal",
+      "Katarina Slama",
+      "Alex Ray",
+      "John Schulman",
+      "Jacob Hilton",
+      "Fraser Kelton",
+      "Luke Miller",
+      "Maddie Simens",
+      "Amanda Askell",
+      "Peter Welinder",
+      "Paul Christiano",
+      "Jan Leike",
+      "Ryan Lowe"
+    ],
+    "publishedDate": "2022-03-04",
+    "sourceUrl": "https://arxiv.org/abs/2203.02155v1",
+    "fullTextUrl": "https://arxiv.org/html/2203.02155v1",
+    "pdfUrl": "https://arxiv.org/pdf/2203.02155v1",
+    "topics": [
+      "Instruction following",
+      "Human feedback"
+    ],
+    "difficulty": "advanced",
+    "prerequisites": [
+      "Language model training",
+      "Classification and probability"
+    ],
+    "oneLiner": "Follow InstructGPT’s pipeline from human demonstrations to preference modeling and reinforcement learning."
+  },
+  "cards": [
+    {
+      "id": "following-intent",
+      "type": "problem",
+      "title": "Why is next-token prediction an incomplete objective?",
+      "explanation": "A language model trained to continue text learns what continuations are plausible. A user giving an instruction usually wants a particular kind of response, such as a short summary in a specific format. The paper studies how to adapt a pretrained model using demonstrations and judgments about desirable outputs.",
+      "toyExample": null,
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    },
+    {
+      "id": "demonstrations",
+      "type": "mechanism",
+      "title": "Step one teaches the model from demonstrations",
+      "explanation": "Human labelers write example responses to prompts. The researchers use these prompt–response pairs to fine-tune a pretrained GPT-3 model with supervised learning. This gives them an initial policy, meaning a model that generates responses, before they train with a preference signal.",
+      "toyExample": "Illustrative: For a prompt asking for two weekend ideas, a demonstration shows a response with exactly two suggestions.",
+      "source": {
+        "section": "3.1 High-level methodology",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    },
+    {
+      "id": "reward-model",
+      "type": "mechanism",
+      "title": "Step two learns a score from rankings",
+      "explanation": "Labelers compare several candidate responses to the same prompt and rank them. The researchers train a separate reward model to give a higher score to the preferred response in each comparison. The reward model can then score new generated answers during reinforcement learning without a labeler scoring each one live.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1 High-level methodology",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    },
+    {
+      "id": "policy-optimization",
+      "type": "mechanism",
+      "title": "Step three improves the response generator",
+      "explanation": "The supervised model generates answers and the reward model scores them. The researchers use proximal policy optimization, or PPO, to update the generator toward higher-scoring responses. The objective also penalizes moving too far from the supervised model’s response distribution.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1 High-level methodology",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    },
+    {
+      "id": "preference-results",
+      "type": "evidence",
+      "title": "Check what the preference result measures",
+      "explanation": "In the authors’ evaluation on prompts from held-out API customers, labelers preferred outputs from 1.3-billion-parameter InstructGPT to outputs from the 175-billion-parameter GPT-3 baseline. The result is about the judgments made on that prompt distribution under the study’s evaluation procedure.",
+      "toyExample": null,
+      "source": {
+        "section": "4.1 Results on the API distribution",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    },
+    {
+      "id": "preference-limits",
+      "type": "limitation",
+      "title": "Whose preferences are being learned?",
+      "explanation": "The labels reflect judgments made by a specific group under instructions supplied by the researchers. Other users may rank some outputs differently, and higher preference scores do not guarantee that factual claims are true. The paper discusses both this dependence on the labelers and errors the trained models still make.",
+      "toyExample": null,
+      "source": {
+        "section": "5.2 Who are we aligning to?",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    },
+    {
+      "id": "training-signals",
+      "type": "takeaway",
+      "title": "Keep demonstrations, comparisons and evaluation distinct",
+      "explanation": "Demonstrations supply examples to imitate, rankings supply a preference signal, and held-out evaluation measures whether the resulting behavior improves on prompts the model did not train on. Each dataset has a different role. A useful evaluation depends on how well its prompts and judges reflect the product’s intended use.",
+      "toyExample": null,
+      "source": {
+        "section": "5.1 Implications for alignment research",
+        "url": "https://arxiv.org/html/2203.02155v1"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Supervised fine-tuning",
+      "definition": "Updating a pretrained model to imitate example responses."
+    },
+    {
+      "term": "Policy",
+      "definition": "The model that decides what output to generate for a given prompt."
+    },
+    {
+      "term": "Reward model",
+      "definition": "A model trained to score responses in line with observed preferences."
+    },
+    {
+      "term": "PPO",
+      "definition": "A reinforcement-learning algorithm used to update the response-generating policy."
+    },
+    {
+      "term": "Held-out prompts",
+      "definition": "Prompts kept outside training for evaluation."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-demonstrations",
+      "question": "What data trains the initial supervised model?",
+      "options": [
+        "The reward model’s scores on arbitrary completions",
+        "Human-written responses paired with instructions",
+        "Only the raw pretraining corpus"
+      ],
+      "correctIndex": 1,
+      "explanation": "The first stage uses labeler demonstrations to show the pretrained generator how desired responses look.",
+      "cardId": "demonstrations"
+    },
+    {
+      "id": "check-reward-model",
+      "question": "What supervision does the reward model learn from?",
+      "options": [
+        "Ranked candidate answers to the same prompt",
+        "Only final token probabilities from GPT-3",
+        "Correct labels from an image classification dataset"
+      ],
+      "correctIndex": 0,
+      "explanation": "Rankings yield pairs of preferred and less preferred responses, which teach the reward model how to score answers.",
+      "cardId": "reward-model"
+    },
+    {
+      "id": "check-policy-optimization",
+      "question": "Which component is updated with PPO in the third stage?",
+      "options": [
+        "The collection of human preference labels",
+        "The tokenizer’s vocabulary",
+        "The policy that generates responses"
+      ],
+      "correctIndex": 2,
+      "explanation": "PPO improves the generator using the already trained reward model as a scoring signal.",
+      "cardId": "policy-optimization"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "1508.07909",
+    "arxivId": "1508.07909",
+    "version": "v5",
+    "title": "Neural Machine Translation of Rare Words with Subword Units",
+    "authors": [
+      "Rico Sennrich",
+      "Barry Haddow",
+      "Alexandra Birch"
+    ],
+    "publishedDate": "2015-08-31",
+    "sourceUrl": "https://arxiv.org/abs/1508.07909v5",
+    "fullTextUrl": "https://arxiv.org/html/1508.07909v5",
+    "pdfUrl": "https://arxiv.org/pdf/1508.07909v5",
+    "topics": [
+      "Tokenization",
+      "Machine translation"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [
+      "Basic programming"
+    ],
+    "oneLiner": "Learn how reusable word pieces help a translation model represent words it has never seen."
+  },
+  "cards": [
+    {
+      "id": "unknown-words",
+      "type": "problem",
+      "title": "What happens when a word is missing?",
+      "explanation": "A translator with a fixed list of whole words may encounter a name or compound missing from that list. A dictionary fallback can help in some cases, but word-for-word lookup can fail when the target language spells the name differently or needs several words for one compound.",
+      "toyExample": null,
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/1508.07909v5"
+      }
+    },
+    {
+      "id": "word-pieces",
+      "type": "intuition",
+      "title": "Build unfamiliar words from familiar parts",
+      "explanation": "Subword units sit between characters and complete words. The paper uses them to represent words as sequences the model can reuse across different examples. Common pieces can be kept together, while rare words can be split into smaller symbols that the fixed vocabulary can represent.",
+      "toyExample": "Illustrative: A tokenizer might split ‘rainproof’ into ‘rain’ and ‘proof’ even if the full word was absent during training.",
+      "source": {
+        "section": "3 Subword Translation",
+        "url": "https://arxiv.org/html/1508.07909v5"
+      }
+    },
+    {
+      "id": "pair-merges",
+      "type": "mechanism",
+      "title": "Learn a vocabulary by merging frequent pairs",
+      "explanation": "The byte pair encoding method starts with character sequences and an end-of-word marker. It counts adjacent symbol pairs across the training vocabulary, weighted by word frequency. It repeatedly merges the most frequent pair and records the merge so new text can be segmented with the learned rules.",
+      "toyExample": "Illustrative: If ‘p’ followed by ‘l’ is the most frequent pair, one merge creates a reusable ‘pl’ symbol.",
+      "source": {
+        "section": "3.2 Byte Pair Encoding (BPE)",
+        "url": "https://arxiv.org/html/1508.07909v5"
+      }
+    },
+    {
+      "id": "translation-results",
+      "type": "evidence",
+      "title": "Test the change on rare-word translation",
+      "explanation": "On the WMT 2015 English-to-German and English-to-Russian translation tasks, the tested subword systems improved by up to 1.1 and 1.3 BLEU points, respectively, over a dictionary-backoff baseline. BLEU compares a system’s output against reference translations using overlapping sequences of words.",
+      "toyExample": null,
+      "source": {
+        "section": "4.2 Translation experiments",
+        "url": "https://arxiv.org/html/1508.07909v5"
+      }
+    },
+    {
+      "id": "segmentation-errors",
+      "type": "limitation",
+      "title": "A valid split can still lead to a bad translation",
+      "explanation": "A vocabulary of pieces gives the model a way to produce unfamiliar words. It still has to learn which pieces make sense together and how to translate them. The paper’s manual examples show that systems can produce different transliterations or fail to render parts of a compound.",
+      "toyExample": null,
+      "source": {
+        "section": "5.2 Manual Analysis",
+        "url": "https://arxiv.org/html/1508.07909v5"
+      }
+    },
+    {
+      "id": "vocabulary-tradeoff",
+      "type": "takeaway",
+      "title": "Balance vocabulary size and sequence length",
+      "explanation": "Keeping everything as individual characters makes the vocabulary small but sequences long. Keeping whole words can shorten sequences but makes rare words difficult to represent. Learned subword units give the translator a middle ground by encoding frequent patterns compactly and retaining smaller pieces for less frequent terms.",
+      "toyExample": null,
+      "source": {
+        "section": "6 Conclusion",
+        "url": "https://arxiv.org/html/1508.07909v5"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Vocabulary",
+      "definition": "The set of symbols a model can read or produce."
+    },
+    {
+      "term": "Subword unit",
+      "definition": "A reusable piece that can be a character, part of a word, or an entire word."
+    },
+    {
+      "term": "Byte pair encoding",
+      "definition": "A method that learns symbols by repeatedly merging a frequent adjacent pair."
+    },
+    {
+      "term": "BLEU",
+      "definition": "A translation metric based on overlap with human reference translations."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-word-pieces",
+      "question": "How can a fixed subword vocabulary represent an unseen word?",
+      "options": [
+        "By throwing away every unfamiliar character",
+        "By assigning a new trainable vector to every word at inference",
+        "By composing it from existing vocabulary pieces"
+      ],
+      "correctIndex": 2,
+      "explanation": "Reusing smaller symbols lets the tokenizer encode new whole words with existing vocabulary entries.",
+      "cardId": "word-pieces"
+    },
+    {
+      "id": "check-pair-merges",
+      "question": "Which pair does the BPE training algorithm merge next?",
+      "options": [
+        "The most frequent adjacent pair",
+        "The least frequent pair of whole sentences",
+        "The pair with the longest combined spelling"
+      ],
+      "correctIndex": 0,
+      "explanation": "The algorithm ranks adjacent pairs by frequency in the training data and adds the highest-frequency merge.",
+      "cardId": "pair-merges"
+    },
+    {
+      "id": "check-segmentation-errors",
+      "question": "What can still go wrong after a rare word is split into known pieces?",
+      "options": [
+        "The input vocabulary must become infinite",
+        "The model can combine or translate the pieces incorrectly",
+        "The model can no longer generate multi-symbol words"
+      ],
+      "correctIndex": 1,
+      "explanation": "A representation makes a word expressible but leaves the correctness of the translation to the model.",
+      "cardId": "segmentation-errors"
+    }
+  ]
+}

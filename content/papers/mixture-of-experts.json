@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "1701.06538",
+    "arxivId": "1701.06538",
+    "version": "v1",
+    "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+    "authors": [
+      "Noam Shazeer",
+      "Azalia Mirhoseini",
+      "Krzysztof Maziarz",
+      "Andy Davis",
+      "Quoc Le",
+      "Geoffrey Hinton",
+      "Jeff Dean"
+    ],
+    "publishedDate": "2017-01-23",
+    "sourceUrl": "https://arxiv.org/abs/1701.06538v1",
+    "fullTextUrl": "https://arxiv.org/html/1701.06538v1",
+    "pdfUrl": "https://arxiv.org/pdf/1701.06538v1",
+    "topics": [
+      "Mixture of experts",
+      "Conditional computation"
+    ],
+    "difficulty": "advanced",
+    "prerequisites": [
+      "Neural networks",
+      "Weighted sums"
+    ],
+    "oneLiner": "See how a trainable router can grow a model’s capacity while calling only a few sub-networks for each input."
+  },
+  "cards": [
+    {
+      "id": "capacity",
+      "type": "problem",
+      "title": "Why does a wider model cost more?",
+      "explanation": "A conventional feed-forward layer applies its weights to every input. Adding more weights can increase what the layer can represent, but it also increases the computation for each example. This paper separates the total weights available from the subset used on any one input.",
+      "toyExample": null,
+      "source": {
+        "section": "1.1 Conditional Computation",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    },
+    {
+      "id": "experts",
+      "type": "intuition",
+      "title": "Keep many experts and call a few",
+      "explanation": "The layer holds a pool of feed-forward networks called experts. A separate trainable gate receives the same input and decides which experts will contribute. The layer combines their outputs using the gate’s weights, so two inputs can use different parts of the model.",
+      "toyExample": "Illustrative: With eight experts and two selected per input, only those two need to compute outputs for that input.",
+      "source": {
+        "section": "2 The Structure of the Mixture-of-Experts layer",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    },
+    {
+      "id": "router",
+      "type": "mechanism",
+      "title": "How does noisy top-k gating route an input?",
+      "explanation": "The gate computes a score per expert, adds noise whose scale is learned, and keeps only the k highest scores. Softmax converts the retained scores to weights that sum to one. The remaining experts have zero weight and need not run for that input.",
+      "toyExample": "Illustrative: If experts 2 and 5 have the two highest noisy scores, only their outputs enter the weighted sum.",
+      "source": {
+        "section": "2.1 Gating Network",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    },
+    {
+      "id": "balance",
+      "type": "mechanism",
+      "title": "Why encourage balanced routing?",
+      "explanation": "A gate can keep sending inputs to a small group of already popular experts. That leaves other experts with little training data and can create hardware bottlenecks. The paper adds auxiliary losses to encourage balanced total gate weights and a balanced estimated load across experts.",
+      "toyExample": null,
+      "source": {
+        "section": "4 Balancing Expert Utilization",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    },
+    {
+      "id": "language-modeling",
+      "type": "evidence",
+      "title": "Compare models at a similar compute budget",
+      "explanation": "On the One Billion Word language-modeling benchmark, the paper compares several networks with similar estimated computation per time step. In its low-computation comparison, expanding the expert pool improved perplexity, a measure of how surprised the model is by the test words. Lower perplexity is better.",
+      "toyExample": null,
+      "source": {
+        "section": "5.1 1 Billion Word Language Modeling Benchmark",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    },
+    {
+      "id": "distributed-cost",
+      "type": "limitation",
+      "title": "Sparse arithmetic still has system costs",
+      "explanation": "Splitting inputs across many experts means each expert can get a much smaller batch, which is less efficient to process. When experts live on separate devices, inputs and results also have to travel between devices. Savings in arithmetic can therefore be offset by communication and poor batching.",
+      "toyExample": null,
+      "source": {
+        "section": "3 Addressing Performance Challenges",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    },
+    {
+      "id": "sparse-capacity",
+      "type": "takeaway",
+      "title": "Distinguish model size from work per input",
+      "explanation": "When comparing sparse and dense layers, track the total parameters, how many experts run per input, and how routing affects device utilization. The expert count gives the model room to specialize, while the routing rule helps determine the computation that any single input actually triggers.",
+      "toyExample": null,
+      "source": {
+        "section": "6 Conclusion",
+        "url": "https://arxiv.org/html/1701.06538v1"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Expert",
+      "definition": "A trainable sub-network that processes the inputs routed to it."
+    },
+    {
+      "term": "Gate",
+      "definition": "A trainable function that assigns routing weights to experts."
+    },
+    {
+      "term": "Top-k",
+      "definition": "Keeping the k highest-scoring items from a list."
+    },
+    {
+      "term": "Load balancing",
+      "definition": "Encouraging work to be distributed across experts."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-router",
+      "question": "With k = 2, how many expert outputs can contribute to a single input?",
+      "options": [
+        "Every available expert",
+        "The two selected experts",
+        "Exactly one expert"
+      ],
+      "correctIndex": 1,
+      "explanation": "The gate gives nonzero weights only to the two experts with the highest retained scores.",
+      "cardId": "router"
+    },
+    {
+      "id": "check-balance",
+      "question": "Why does the paper add auxiliary balancing losses?",
+      "options": [
+        "To discourage the gate from overusing a few experts",
+        "To ensure every expert produces the same output",
+        "To increase the number of inputs in the training dataset"
+      ],
+      "correctIndex": 0,
+      "explanation": "An overloaded subset can become a bottleneck while other experts receive too few examples to train well.",
+      "cardId": "balance"
+    },
+    {
+      "id": "check-distributed-cost",
+      "question": "Which cost remains even when few experts run per input?",
+      "options": [
+        "Sorting the training labels alphabetically",
+        "Computing all unused expert outputs",
+        "Sending activations to experts on other devices"
+      ],
+      "correctIndex": 2,
+      "explanation": "Device placement matters because tokens and expert results can cross the device network.",
+      "cardId": "distributed-cost"
+    }
+  ]
+}

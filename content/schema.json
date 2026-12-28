@@ -8,8 +8,7 @@
     "paper",
     "cards",
     "glossary",
-    "quiz",
-    "review"
+    "quiz"
   ],
   "properties": {
     "schemaVersion": {
@@ -344,7 +343,6 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "status",
         "notes"
       ],
       "properties": {
