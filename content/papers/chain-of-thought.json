@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "2201.11903",
+    "arxivId": "2201.11903",
+    "version": "v6",
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "authors": [
+      "Jason Wei",
+      "Xuezhi Wang",
+      "Dale Schuurmans",
+      "Maarten Bosma",
+      "Brian Ichter",
+      "Fei Xia",
+      "Ed Chi",
+      "Quoc V. Le",
+      "Denny Zhou"
+    ],
+    "publishedDate": "2022-01-28",
+    "sourceUrl": "https://arxiv.org/abs/2201.11903v6",
+    "fullTextUrl": "https://arxiv.org/html/2201.11903v6",
+    "pdfUrl": "https://arxiv.org/pdf/2201.11903v6",
+    "topics": [
+      "Prompting",
+      "Reasoning"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [
+      "Familiarity with language model prompts"
+    ],
+    "oneLiner": "Compare answer-only prompts with examples that demonstrate intermediate reasoning steps."
+  },
+  "cards": [
+    {
+      "id": "answer-only",
+      "type": "problem",
+      "title": "Why can answer-only examples fall short?",
+      "explanation": "A word problem may require several small inferences before a final answer. Showing a model only example questions and answers leaves the intermediate work implicit. The paper asks whether making that work explicit in a few prompt examples improves accuracy on tasks that require multiple steps.",
+      "toyExample": null,
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/2201.11903v6"
+      }
+    },
+    {
+      "id": "worked-demonstrations",
+      "type": "mechanism",
+      "title": "Show examples with intermediate steps",
+      "explanation": "The prompt pairs example questions with both a natural-language explanation and a final answer. After the examples, the prompt supplies a new question. The pretrained model generates its own sequence of steps and answer. In this experiment, the change is to the prompt, with no weight updates.",
+      "toyExample": "Illustrative: A demonstration groups 4 boxes of 6 into 24 items, then subtracts 5 sold items to reach 19.",
+      "source": {
+        "section": "2 Chain-of-Thought Prompting",
+        "url": "https://arxiv.org/html/2201.11903v6"
+      }
+    },
+    {
+      "id": "prompt-comparison",
+      "type": "example",
+      "title": "Compare two prompts on the same task",
+      "explanation": "The study compares demonstrations with steps against standard demonstrations containing a question and a final answer. The model sees the same kind of task in both cases. Comparing accuracy under these conditions tests whether the addition of worked steps changes performance for the selected model and benchmark.",
+      "toyExample": "Illustrative: Show one model instance ‘4 × 6 = 24, then 24 − 5 = 19’ and show the other only ‘19’ in the corresponding example.",
+      "source": {
+        "section": "3.1 Experimental Setup",
+        "url": "https://arxiv.org/html/2201.11903v6"
+      }
+    },
+    {
+      "id": "benchmark-results",
+      "type": "evidence",
+      "title": "Read the result in context",
+      "explanation": "On the GSM8K grade-school math benchmark, the authors report that PaLM 540B with eight worked demonstrations reached a new best accuracy at the time, exceeding the prior fine-tuned GPT-3 system with a verifier. The arithmetic results also show that gains depended on model scale.",
+      "toyExample": null,
+      "source": {
+        "section": "3.2 Results",
+        "url": "https://arxiv.org/html/2201.11903v6"
+      }
+    },
+    {
+      "id": "unreliable-steps",
+      "type": "limitation",
+      "title": "A readable explanation can still be wrong",
+      "explanation": "Generated steps can contain arithmetic or interpretation errors. The authors also distinguish producing a human-readable solution from establishing how the model actually arrived at it. Treat the steps as output that you can inspect for mistakes, and evaluate the final answer independently when correctness matters.",
+      "toyExample": null,
+      "source": {
+        "section": "6 Discussion",
+        "url": "https://arxiv.org/html/2201.11903v6"
+      }
+    },
+    {
+      "id": "test-accuracy",
+      "type": "takeaway",
+      "title": "Evaluate the prompt on held-out examples",
+      "explanation": "A good demonstration gives the model a pattern for decomposing a problem. Whether the pattern helps depends on the task and model. Compare a prompt with worked examples to an answer-only baseline on new problems, and record the final-answer accuracy for each setup.",
+      "toyExample": null,
+      "source": {
+        "section": "8 Conclusions",
+        "url": "https://arxiv.org/html/2201.11903v6"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Few-shot prompting",
+      "definition": "Providing a small number of solved examples in the prompt."
+    },
+    {
+      "term": "Chain of thought",
+      "definition": "A sequence of intermediate steps written before an answer."
+    },
+    {
+      "term": "GSM8K",
+      "definition": "A benchmark of grade-school math word problems."
+    },
+    {
+      "term": "Verifier",
+      "definition": "A component that evaluates candidate answers or solutions."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-worked-demonstrations",
+      "question": "What does a chain-of-thought demonstration add to an answer-only example?",
+      "options": [
+        "A weight update for every question",
+        "The name of the evaluation dataset",
+        "Intermediate steps that lead to the answer"
+      ],
+      "correctIndex": 2,
+      "explanation": "The demonstration contains a worked solution and a final answer, giving the model a pattern for doing the intermediate work.",
+      "cardId": "worked-demonstrations"
+    },
+    {
+      "id": "check-prompt-comparison",
+      "question": "What comparison isolates the effect of adding worked steps?",
+      "options": [
+        "Use the same model and tasks with answer-only and worked examples",
+        "Use a larger model only for the worked prompt",
+        "Use an unrelated test set for the answer-only prompt"
+      ],
+      "correctIndex": 0,
+      "explanation": "Holding the model and tasks fixed makes the prompt change the primary difference being tested.",
+      "cardId": "prompt-comparison"
+    },
+    {
+      "id": "check-unreliable-steps",
+      "question": "How should you treat a fluent generated solution?",
+      "options": [
+        "As proof that the model used the stated process internally",
+        "As output whose steps and final answer can still contain errors",
+        "As automatically correct when the final sentence is concise"
+      ],
+      "correctIndex": 1,
+      "explanation": "A fluent explanation can include invalid steps or reach a wrong answer, so the result needs independent checking.",
+      "cardId": "unreliable-steps"
+    }
+  ]
+}

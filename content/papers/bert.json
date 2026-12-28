@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "1810.04805",
+    "arxivId": "1810.04805",
+    "version": "v2",
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": [
+      "Jacob Devlin",
+      "Ming-Wei Chang",
+      "Kenton Lee",
+      "Kristina Toutanova"
+    ],
+    "publishedDate": "2018-10-11",
+    "sourceUrl": "https://arxiv.org/abs/1810.04805v2",
+    "fullTextUrl": "https://arxiv.org/html/1810.04805v2",
+    "pdfUrl": "https://arxiv.org/pdf/1810.04805v2",
+    "topics": [
+      "Transformers",
+      "Language understanding"
+    ],
+    "difficulty": "intermediate",
+    "prerequisites": [
+      "Transformer encoders",
+      "Tokens and embeddings"
+    ],
+    "oneLiner": "Learn how BERT pretrains a bidirectional encoder and adapts it to tasks such as classification and question answering."
+  },
+  "cards": [
+    {
+      "id": "context",
+      "type": "problem",
+      "title": "Why read context on both sides?",
+      "explanation": "A left-to-right language model predicts each token from earlier ones. For a language-understanding task, words that appear later can resolve what an earlier word means. BERT pretrains a Transformer encoder so representations can use tokens on both sides of a position together at each layer.",
+      "toyExample": "Illustrative: In ‘the crane lifted the beam,’ words after ‘crane’ suggest a machine rather than a bird.",
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    },
+    {
+      "id": "masked-lm",
+      "type": "mechanism",
+      "title": "Learn by predicting selected tokens",
+      "explanation": "BERT selects some input token positions for prediction and usually replaces those tokens with a mask. The encoder can examine the surrounding context to predict the original token. The original procedure sometimes substitutes a random token or keeps the input token unchanged, with prediction loss applied at the selected positions.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1 Pre-training BERT",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    },
+    {
+      "id": "next-sentence",
+      "type": "mechanism",
+      "title": "Learn a sentence-pair task during pretraining",
+      "explanation": "The paper also trains BERT to tell whether segment B actually follows segment A in the source text. Some training pairs contain the real continuation and others use a randomly selected segment. This supplies a pretraining signal for tasks that later need to compare two pieces of text.",
+      "toyExample": null,
+      "source": {
+        "section": "3.1 Pre-training BERT",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    },
+    {
+      "id": "task-heads",
+      "type": "example",
+      "title": "Reuse the encoder with a small output head",
+      "explanation": "Fine-tuning starts with the pretrained encoder and adds an output layer for the task. Sentence classification can use the representation of the special classification token. Extractive question answering can use token representations to predict where an answer starts and ends in the supplied passage.",
+      "toyExample": "Illustrative: Given a short biography and a question about a birthplace, the model can predict the start and end positions of the city name.",
+      "source": {
+        "section": "3.2 Fine-tuning BERT",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    },
+    {
+      "id": "glue-results",
+      "type": "evidence",
+      "title": "Evaluate one pretraining approach across tasks",
+      "explanation": "After supervised fine-tuning on the GLUE language-understanding tasks, BERT Large scored 80.5 on the official GLUE leaderboard, compared with 72.8 for OpenAI GPT at the time. The comparison uses the official benchmark score, which differs from the task average in the paper’s table.",
+      "toyExample": null,
+      "source": {
+        "section": "4.1 GLUE",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    },
+    {
+      "id": "ablation-scope",
+      "type": "limitation",
+      "title": "Read the ablations as comparisons under one setup",
+      "explanation": "The paper removes pretraining components and compares downstream results under specific training conditions. Those comparisons reveal how the tested variants behaved, but the size of the effect can depend on the task and setup. They do not establish that every later Transformer encoder must use the same pair of objectives.",
+      "toyExample": null,
+      "source": {
+        "section": "5.1 Effect of Pre-training Tasks",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    },
+    {
+      "id": "pretraining-transfer",
+      "type": "takeaway",
+      "title": "Pretrain general representations, then fine-tune for the task",
+      "explanation": "BERT separates learning broad context-sensitive text representations from adapting those representations to a particular prediction. The pretrained encoder is reused, and fine-tuning optimizes its weights together with a task head. This makes tasks with different output formats approachable through the same encoder architecture.",
+      "toyExample": null,
+      "source": {
+        "section": "6 Conclusion",
+        "url": "https://arxiv.org/html/1810.04805v2"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Bidirectional context",
+      "definition": "Information from tokens on both sides of a given position."
+    },
+    {
+      "term": "Masked language model",
+      "definition": "A setup that predicts original tokens at selected input positions."
+    },
+    {
+      "term": "Next sentence prediction",
+      "definition": "A binary objective that distinguishes real next segments from random alternatives."
+    },
+    {
+      "term": "Task head",
+      "definition": "An output layer that converts model representations into predictions for a specific task."
+    },
+    {
+      "term": "GLUE",
+      "definition": "A benchmark suite for language-understanding tasks."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-masked-lm",
+      "question": "Why can BERT use context from both sides to predict a masked token?",
+      "options": [
+        "The selected token is usually hidden while both neighboring contexts are visible",
+        "The task only reads tokens to the left of the selection",
+        "The original token is always copied into the output directly"
+      ],
+      "correctIndex": 0,
+      "explanation": "The masked objective typically hides the target token while leaving contextual clues on both sides available to the encoder.",
+      "cardId": "masked-lm"
+    },
+    {
+      "id": "check-next-sentence",
+      "question": "What does next sentence prediction ask BERT to classify?",
+      "options": [
+        "Whether a token should be split into two pieces",
+        "Whether the second segment actually follows the first",
+        "Whether an answer span begins at the first token"
+      ],
+      "correctIndex": 1,
+      "explanation": "The original pretraining task distinguishes true continuations from randomly paired segments.",
+      "cardId": "next-sentence"
+    },
+    {
+      "id": "check-task-heads",
+      "question": "What does the extractive question-answering head predict?",
+      "options": [
+        "A new unlabeled pretraining corpus",
+        "Whether two documents have the same author",
+        "The start and end positions of an answer span"
+      ],
+      "correctIndex": 2,
+      "explanation": "The encoder represents the question and passage, and the task head scores token positions as possible answer boundaries.",
+      "cardId": "task-heads"
+    }
+  ]
+}

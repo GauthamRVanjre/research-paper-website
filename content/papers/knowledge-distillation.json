@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1.0",
+  "paper": {
+    "id": "1503.02531",
+    "arxivId": "1503.02531",
+    "version": "v1",
+    "title": "Distilling the Knowledge in a Neural Network",
+    "authors": [
+      "Geoffrey Hinton",
+      "Oriol Vinyals",
+      "Jeff Dean"
+    ],
+    "publishedDate": "2015-03-09",
+    "sourceUrl": "https://arxiv.org/abs/1503.02531v1",
+    "fullTextUrl": "https://arxiv.org/html/1503.02531v1",
+    "pdfUrl": "https://arxiv.org/pdf/1503.02531v1",
+    "topics": [
+      "Knowledge distillation",
+      "Model compression"
+    ],
+    "difficulty": "beginner",
+    "prerequisites": [
+      "Classification probabilities"
+    ],
+    "oneLiner": "Learn how a small student model can pick up useful class relationships from a larger teacher’s predictions."
+  },
+  "cards": [
+    {
+      "id": "ensemble-cost",
+      "type": "problem",
+      "title": "Why train a different model for deployment?",
+      "explanation": "An ensemble averages predictions from several trained models. It can be accurate but expensive to run for every user request. Distillation adds a training step that teaches a smaller model to imitate the ensemble or a large individual model, so deployment can use the smaller student.",
+      "toyExample": null,
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    },
+    {
+      "id": "soft-targets",
+      "type": "intuition",
+      "title": "A probability distribution teaches more than a label",
+      "explanation": "A label tells a student which class is correct. A teacher’s output distribution shows which other classes it considers plausible and which it considers unlikely. Over many examples, those relative probabilities give the student more information about patterns the teacher learned.",
+      "toyExample": "Illustrative: A teacher that gives a fox photo 73% fox, 24% dog and 3% bicycle communicates more than the label ‘fox’ alone.",
+      "source": {
+        "section": "1 Introduction",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    },
+    {
+      "id": "temperature",
+      "type": "mechanism",
+      "title": "Use temperature to reveal small probabilities",
+      "explanation": "The paper divides class scores by a temperature before softmax converts them into probabilities. A higher temperature makes the distribution softer and gives low-probability classes more weight. Teacher and student use the same elevated temperature for the matching objective, and the student uses the normal temperature at inference.",
+      "toyExample": null,
+      "source": {
+        "section": "2 Distillation",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    },
+    {
+      "id": "training-objectives",
+      "type": "mechanism",
+      "title": "Train with teacher outputs and labels",
+      "explanation": "The student learns to match the teacher’s softened outputs on a transfer set. When correct labels exist, the paper also trains the student to predict those labels at normal temperature, using a weighted combination of the two training objectives. The teacher provides class relationships and the labels supply the ground truth.",
+      "toyExample": null,
+      "source": {
+        "section": "2 Distillation",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    },
+    {
+      "id": "mnist-results",
+      "type": "evidence",
+      "title": "See what the student recovered on MNIST",
+      "explanation": "On the MNIST digit test set, a smaller two-layer network trained without regularization made 146 errors. With the large network’s soft targets at temperature 20, the smaller model made 74 errors. The large teacher made 67 errors in the same comparison.",
+      "toyExample": null,
+      "source": {
+        "section": "3 Preliminary experiments on MNIST",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    },
+    {
+      "id": "temperature-choice",
+      "type": "limitation",
+      "title": "Choose temperature for the student you have",
+      "explanation": "The temperature is a training setting, and its effect depends on the student. In the MNIST experiments, the student with 30 units per layer performed better with temperatures around 2.5 to 4, while the students with at least 300 units per layer gave similar results across tested temperatures above 8.",
+      "toyExample": null,
+      "source": {
+        "section": "3 Preliminary experiments on MNIST",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    },
+    {
+      "id": "separate-training-and-serving",
+      "type": "takeaway",
+      "title": "Spend compute where it helps most",
+      "explanation": "The teacher can be expensive because it produces training targets offline. The student is the model that has to satisfy the latency and resource limits of deployment. The useful comparison is how much predictive performance the student recovers at its intended serving cost.",
+      "toyExample": null,
+      "source": {
+        "section": "8 Discussion",
+        "url": "https://arxiv.org/html/1503.02531v1"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Teacher",
+      "definition": "The model or ensemble that supplies training predictions."
+    },
+    {
+      "term": "Student",
+      "definition": "The model trained to imitate the teacher’s outputs."
+    },
+    {
+      "term": "Soft target",
+      "definition": "A distribution over classes used as a training target."
+    },
+    {
+      "term": "Temperature",
+      "definition": "A setting that changes how concentrated softmax probabilities are."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "check-soft-targets",
+      "question": "What information can soft targets add beyond a single class label?",
+      "options": [
+        "The location of each teacher weight in memory",
+        "Which alternatives the teacher considers more plausible",
+        "The size of the input file"
+      ],
+      "correctIndex": 1,
+      "explanation": "The probabilities assigned to other classes show the student which alternatives the teacher considers similar.",
+      "cardId": "soft-targets"
+    },
+    {
+      "id": "check-temperature",
+      "question": "What does raising softmax temperature do during distillation?",
+      "options": [
+        "Spreads probability more evenly across classes",
+        "Forces the highest-scoring class to probability one",
+        "Adds new classes to the classifier"
+      ],
+      "correctIndex": 0,
+      "explanation": "Dividing scores by a larger temperature reduces the relative differences that softmax would otherwise amplify.",
+      "cardId": "temperature"
+    },
+    {
+      "id": "check-separate-training-and-serving",
+      "question": "Why deploy the distilled student?",
+      "options": [
+        "It needs the full teacher ensemble for each request",
+        "It no longer needs input data",
+        "It can approximate teacher predictions at lower serving cost"
+      ],
+      "correctIndex": 2,
+      "explanation": "Once trained, the smaller student produces its own predictions without querying the teacher.",
+      "cardId": "separate-training-and-serving"
+    }
+  ]
+}

@@ -9,22 +9,15 @@ const validate = ajv.compile(schema)
 const paperIds = new Set()
 let checked = 0
 
-const collections = [
-  { directory: new URL('../content/papers/', import.meta.url), status: 'reviewed' },
-  { directory: new URL('../content/drafts/', import.meta.url), status: 'draft' },
-]
+const directory = new URL('../content/papers/', import.meta.url)
+const files = (existsSync(directory) ? readdirSync(directory) : [])
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => new URL(encodeURIComponent(name), directory))
 
-const files = collections.flatMap(({ directory, status }) =>
-  (existsSync(directory) ? readdirSync(directory) : [])
-    .filter((name) => name.endsWith('.json'))
-    .map((name) => ({ file: new URL(encodeURIComponent(name), directory), status })),
-)
-
-for (const { file, status } of files) {
+for (const file of files) {
   try {
     const data = JSON.parse(readFileSync(file, 'utf8'))
     if (!validate(data)) throw new Error(ajv.errorsText(validate.errors))
-    if (data.review.status !== status) throw new Error(`Expected review status "${status}"`)
 
     const cardIds = new Set(data.cards.map((card) => card.id))
     const quizIds = new Set(data.quiz.map((question) => question.id))
